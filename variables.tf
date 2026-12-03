@@ -17,6 +17,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_consumer_groups : (
+        can(regex("^[0-9a-zA-Z-._]{1,}$", v.name))
+      )
+    ])
+    error_message = "[from validate.IoTHubConsumerGroupName: must match ^[0-9a-zA-Z-._]{1,}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_consumer_groups : (
+        can(regex("^[0-9a-zA-Z-]{1,}$", v.iothub_name))
+      )
+    ])
+    error_message = "[from validate.IoTHubName: must match ^[0-9a-zA-Z-]{1,}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_consumer_groups : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -38,6 +54,13 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_consumer_groups : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
 }
 
